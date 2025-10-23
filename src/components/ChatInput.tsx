@@ -10,12 +10,13 @@ import { PromptSuggestion } from "@/components/ui/prompt-suggestion";
 import { Button } from "@/components/ui/button";
 import { ArrowUp, Square } from "lucide-react";
 
-// Props interface uncommented in Section 3
-// interface ChatInputProps {
-//   sessionId: string | null;
-//   isLoading: boolean;
-//   handleSubmit: (prompt: string) => void;
-// }
+import { SessionMessage } from "@/lib/types";
+
+interface ChatInputProps {
+	sessionMessages: SessionMessage[];
+	isLoading: boolean;
+	handleSubmit: (prompt: string) => void;
+}
 
 const defaultSuggestions = [
 	{
@@ -32,24 +33,25 @@ const defaultSuggestions = [
 	},
 ];
 
-export function ChatInput() {
-	// Props (sessionId, isLoading, handleSubmit) added in Section 3
+export function ChatInput({
+	sessionMessages,
+	isLoading,
+	handleSubmit,
+}: ChatInputProps) {
 	const [prompt, setPrompt] = useState<string>("");
 	const [suggestions, setSuggestions] = useState<boolean>(true);
 
-	// Effect hook to hide suggestions added in Section 4
-	// useEffect(() => {
-	//   if (sessionId) {
-	//     setSuggestions(false);
-	//   } else {
-	//     setSuggestions(true);
-	//   }
-	// }, [sessionId]);
+	useEffect(() => {
+		if (sessionMessages?.length) {
+			setSuggestions(false);
+		} else {
+			setSuggestions(true);
+		}
+	}, [sessionMessages]);
 
 	function submitPrompt() {
 		setSuggestions(false);
-		// In Section 3, this will call the `handleSubmit` prop
-		console.log("Submitted prompt:", prompt);
+		handleSubmit(prompt);
 		setPrompt("");
 	}
 
@@ -81,7 +83,7 @@ export function ChatInput() {
 				<PromptInput
 					value={prompt}
 					onValueChange={(v) => setPrompt(v)}
-					// `isLoading` prop added in Section 3
+					isLoading={isLoading}
 					onSubmit={submitPrompt}
 					className="w-full border-input bg-popover border rounded-3xl shadow-xs"
 				>
@@ -96,11 +98,14 @@ export function ChatInput() {
 								size="icon"
 								className="h-8 w-8 rounded-full"
 								// `isLoading` check added to `disabled` in Section 3
-								disabled={!prompt.trim()}
+								disabled={!prompt.trim() || isLoading}
 								onClick={submitPrompt}
 							>
-								{/* Loading indicator added in Section 3 */}
-								<ArrowUp className="size-5" />
+								{isLoading ? (
+									<Square className="size-5 fill-current" />
+								) : (
+									<ArrowUp className="size-5" />
+								)}
 							</Button>
 						</PromptInputAction>
 					</PromptInputActions>

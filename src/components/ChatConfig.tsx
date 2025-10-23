@@ -20,22 +20,23 @@ import { Textarea } from "@/components/ui/textarea";
 type AgentMode = "flash" | "fast" | "max";
 type SetStateAction<T> = React.Dispatch<React.SetStateAction<T>>;
 
-// interface ChatConfigProps {
-//   agentMode: AgentMode;
-//   setAgentMode: SetStateAction<AgentMode>;
-//   agentSystem: string;
-//   setAgentSystem: SetStateAction<string>;
-//   agentRules: string[];
-//   setAgentRules: SetStateAction<string[]>;
-// }
+interface ChatConfigProps {
+	agentMode: AgentMode;
+	setAgentMode: SetStateAction<AgentMode>;
+	agentSystem: string;
+	setAgentSystem: SetStateAction<string>;
+	agentRules: string[];
+	setAgentRules: SetStateAction<string[]>;
+}
 
-export function ChatConfig() {
-// Props (agentMode, setAgentMode, etc.) added in Section 3
-	// These states are managed here for the static UI.
-	// In Section 3, they are "lifted up" to FullChatApp.
-	const [agentMode, setAgentMode] = useState<AgentMode>("fast");
-	const [agentSystem, setAgentSystem] = useState<string>("");
-	const [agentRules, setAgentRules] = useState<string[]>([]);
+export function ChatConfig({
+	agentMode,
+	setAgentMode,
+	agentSystem,
+	setAgentSystem,
+	agentRules,
+	setAgentRules,
+}: ChatConfigProps) {
 	const [newRuleInput, setNewRuleInput] = useState("");
 
 	const addRule = () => {
