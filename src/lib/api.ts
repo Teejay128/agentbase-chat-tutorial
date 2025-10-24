@@ -3,7 +3,7 @@ import { SessionMessage, SendMessageParams } from "@/lib/types";
 // Helper function to stream the agent's response
 export async function fetchAgentResponse({
 	message,
-	// sessionId,
+	sessionId,
 	agentMode,
 	agentSystem,
 	agentRules,
@@ -14,7 +14,7 @@ export async function fetchAgentResponse({
 	// Pass only the message for this section
 	const body = {
 		message,
-		// ...(sessionId && { session: sessionId }),
+		...(sessionId && { session: sessionId }),
 		...(agentMode && { mode: agentMode }),
 		...(agentSystem && { system: agentSystem }),
 		...(agentRules && agentRules.length > 0 && { rules: agentRules }),
@@ -67,7 +67,7 @@ export async function fetchAgentResponse({
 			if (!part.trim()) continue;
 			try {
 				const data = JSON.parse(part);
-				onChunk?.(data);
+				onChunk(data);
 			} catch (err) {
 				console.error("Failed to parse: ", part, err);
 			}
@@ -75,7 +75,41 @@ export async function fetchAgentResponse({
 	}
 }
 
-export async function fetchSessionMessages() {
-	// The fetchSessionMessages function (for getting chat history)
-	// will be pasted here in Section 4.
+export async function fetchSessionMessages(
+	sessionId: string
+): Promise<SessionMessage[]> {
+	if (!sessionId) throw new Error("Session ID is required");
+
+	// Call the new dynamic API route to get the session history
+	const response = await fetch(`/api/agent/${sessionId}`, {
+		method: "GET",
+		headers: { "Content-Type": "application/json" },
+	});
+
+	// Handle any server-side errors
+	if (!response.ok) {
+		let errorMessage = `HTTP error! status: ${response.status}`;
+		try {
+			const errorData = await response.json();
+			errorMessage = errorData.error || errorMessage;
+		} catch {
+			const text = await response.text();
+			errorMessage = `Server error (${response.status}): ${text.substring(
+				0,
+				100
+			)}...`;
+		}
+		throw new Error(errorMessage);
+	}
+
+	// Parse the full array of messages from the non-streaming response
+	let messages: SessionMessage[];
+	try {
+		messages = await response.json();
+	} catch {
+		const text = await response.text();
+		throw new Error(`Failed to parse JSON: ${text.substring(0, 100)}...`);
+	}
+
+	return messages;
 }

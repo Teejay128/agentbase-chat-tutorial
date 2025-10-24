@@ -13,11 +13,11 @@ import { ChatConfig } from "@/components/ChatConfig";
 
 import { SessionMessage, Session, AgentMode } from "@/lib/types";
 import { fetchSessionMessages, fetchAgentResponse } from "@/lib/api";
-// import { readSessionList, writeSessionList } from "@/lib/localStorage";
+import { readSessionList, writeSessionList } from "@/lib/localStorage";
 
 export default function FullChatApp() {
-	// --- State Management ---
-	// States for session management (id and list)
+	const [sessionId, setSessionId] = useState<string | null>(null);
+	const [sessionList, setSessionList] = useState<Session[]>([]);
 	const [sessionMessages, setSessionMessages] = useState<SessionMessage[]>(
 		[]
 	);
@@ -29,18 +29,51 @@ export default function FullChatApp() {
 	const [agentRules, setAgentRules] = useState<string[]>([]);
 
 	const newConversation = () => {
-		// This function will reset the chat to a new conversation.
+		setSessionId(null);
+		setSessionMessages([]);
+		setIsLoading(false);
 	};
 
-	const createNewSession = () => {
-		// This function will create a new session in the session list.
+	const createNewSession = async (
+		newSessionId: string,
+		agentResponse: SessionMessage
+	) => {
+		setSessionId((currentSessionId) => {
+			if (currentSessionId === newSessionId) return currentSessionId;
+
+			setSessionList((currentList) => {
+				const exists = currentList.some((s) => s.id === newSessionId);
+				if (exists) {
+					return currentList;
+				}
+				const sessionTitle =
+					`${agentResponse.content?.substring(0, 40)}...` ||
+					`Session-${newSessionId}`;
+				const newSession = {
+					id: newSessionId,
+					title: sessionTitle,
+					timestamp: Date.now(),
+				};
+
+				return [newSession, ...currentList];
+			});
+
+			return newSessionId;
+		});
 	};
 
-	const switchSession = () => {
-		// This function will fetch and display messages from a selected session.
+	const switchSession = async (session: Session) => {
+		if (session.id === sessionId) return;
+		try {
+			const fetchedMessages = await fetchSessionMessages(session.id);
+
+			setSessionId(session.id);
+			setSessionMessages(fetchedMessages);
+		} catch (error) {
+			throw new Error("Function not implemented:" + error);
+		}
 	};
 
-	// --- Core Logic (to be implemented in Section 3) ---
 	const handleSubmit = async (prompt: string) => {
 		if (!prompt.trim() || isLoading) return;
 
@@ -58,12 +91,15 @@ export default function FullChatApp() {
 		try {
 			await fetchAgentResponse({
 				message: userMessage.content,
-				// sessionId,
+				sessionId,
 				agentMode,
 				agentSystem,
 				agentRules,
 				onChunk: (msg: SessionMessage) => {
-					// checking and handling creation of new session will be implemented in section 4
+					if (msg.session && msg.type == "agent_response") {
+						const newSessionId = msg.session;
+						createNewSession(newSessionId, msg);
+					}
 
 					setSessionMessages((prev) => [...prev, msg]);
 				},
@@ -77,12 +113,23 @@ export default function FullChatApp() {
 		}
 	};
 
-	// Use effect hooks for Session Persistence (to be implemented in Section 4)
+	useEffect(() => {
+		setSessionList(readSessionList());
+	}, []);
+
+	useEffect(() => {
+		writeSessionList(sessionList);
+	}, [sessionList]);
 
 	return (
 		<SidebarProvider>
 			<Popover>
-				<ChatSidebar />
+				<ChatSidebar
+					sessionId={sessionId}
+					sessionList={sessionList}
+					switchSession={switchSession}
+					newConversation={newConversation}
+				/>
 				<SidebarInset>
 					<ChatConfig
 						agentMode={agentMode}
@@ -93,7 +140,7 @@ export default function FullChatApp() {
 						setAgentRules={setAgentRules}
 					/>
 					<main className="flex h-screen flex-col overflow-hidden">
-						<ChatHeader />
+						<ChatHeader newConversation={newConversation} />
 						<ChatContainer
 							sessionMessages={sessionMessages}
 							isLoading={isLoading}

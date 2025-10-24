@@ -49,7 +49,7 @@ export function ChatContainer({
 				behavior: "smooth",
 			});
 		}
-	}, []); // add `sessionMessages` in dependency array
+	}, [sessionMessages]); // add `sessionMessages` in dependency array
 
 	return (
 		<div ref={chatContainerRef} className="relative flex-1 overflow-y-auto">

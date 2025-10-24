@@ -14,23 +14,34 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-// import { Session } from "@/lib/types";
+// uncommented types and props interface
+import { Session } from "@/lib/types";
+interface ChatSidebarProps {
+	sessionId: string | null;
+	sessionList: Session[];
+	switchSession: (session: Session) => Promise<void>;
+	newConversation: () => void;
+}
 
-// interface ChatSidebarProps {
-//   sessionId: string | null;
-//   sessionList: Session[];
-//   switchSession: (session: Session) => Promise<void>;
-//   newConversation: () => void;
-// }
-
-export function ChatSidebar() {
-	// state for displaying loading status in session 4
+export function ChatSidebar({
+	sessionId,
+	sessionList,
+	switchSession,
+	newConversation,
+}: ChatSidebarProps) {
 	const [loadingSessionId, setLoadingSessionId] = useState<string | null>(
 		null
 	);
 
-	const handleSwitch = async () => {
-		// This function handles switching between sessions
+	// added the code for handleSwitch
+	const handleSwitch = async (session: Session) => {
+		if (loadingSessionId || sessionId == session.id) return;
+		setLoadingSessionId(session.id);
+		try {
+			await switchSession(session);
+		} finally {
+			setLoadingSessionId(null);
+		}
 	};
 
 	return (
@@ -62,17 +73,39 @@ export function ChatSidebar() {
 					<Button
 						variant="outline"
 						className="mb-4 flex w-full items-center gap-2"
-						// onClick and disabled properties to be added in Section 4
+						// added onClick and disabled properties
+						onClick={newConversation}
+						disabled={sessionId == null}
 					>
 						<PlusIcon className="size-4" />
 						<span>New Chat</span>
 					</Button>
 				</div>
+				{/* conditionally displays session list in sidebar menu */}
 				<SidebarMenu className="px-2">
-					{/* Conditionally display list of session (implemented in section 4) */}
-					<div className="px-2 py-1 text-sm text-muted-foreground h-full">
-						No sessions yet
-					</div>
+					{sessionList.length === 0 ? (
+						<div className="px-2 py-1 text-sm text-muted-foreground h-full">
+							No sessions yet
+						</div>
+					) : (
+						sessionList.map((session) => (
+							<SidebarMenuItem key={session.id} className="p-0">
+								<SidebarMenuButton
+									title={`Session ID: ${session.id}`}
+									isActive={sessionId == session.id}
+									// each session calls the handleSwitch function when clicked
+									onClick={() => handleSwitch(session)}
+								>
+									<span className="text-sm font-medium">
+										{session.title}
+									</span>
+									{loadingSessionId === session.id && (
+										<Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+									)}
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						))
+					)}
 				</SidebarMenu>
 			</SidebarContent>
 		</Sidebar>
