@@ -7,7 +7,6 @@ export async function POST(request: NextRequest) {
 
 		const { message, session, mode, system, rules } = body;
 
-		// message is the only required field
 		if (!message) {
 			return NextResponse.json(
 				{ error: "Message is required" },
@@ -15,7 +14,6 @@ export async function POST(request: NextRequest) {
 			);
 		}
 
-		// Get the singleton client instance
 		const agentbase = getAgentbaseClient();
 
 		const params = {
@@ -26,9 +24,8 @@ export async function POST(request: NextRequest) {
 			...(rules && { rules }),
 		};
 
-		// Get the event stream from the agent
 		const agentStream = await agentbase.runAgent(params);
-		// use this sample agentStream response to test
+		// // use this sample agentStream response to test
 		// const agentStream = [
 		// 	{ session: "u0xlccxtq3fduud", type: "agent_started" },
 		// 	{
@@ -584,28 +581,23 @@ export async function POST(request: NextRequest) {
 		// 	{ session: "u0xlccxtq3fduud", type: "agent_completed" },
 		// ];
 
-		// Define a delimiter to split chunks on the client
 		const DELIMITER = "<<<END_OF_CHUNK>>>";
 
-		// Create a new ReadableStream to pipe the response
 		const stream = new ReadableStream({
 			async start(controller) {
 				const encoder = new TextEncoder();
 
 				try {
-					// Forward each chunk from the Agentbase stream
 					for await (const chunk of agentStream) {
 						const jsonChunk =
 							typeof chunk === "string"
 								? JSON.stringify({ message: chunk })
 								: JSON.stringify(chunk);
 
-						// Enqueue the chunk followed by the delimiter
 						controller.enqueue(
 							encoder.encode(jsonChunk + DELIMITER)
 						);
 
-						// Artificial delay to better visualize streaming in the tutorial
 						await new Promise((r) => setTimeout(r, 1000));
 					}
 
@@ -616,7 +608,6 @@ export async function POST(request: NextRequest) {
 			},
 		});
 
-		// Return the stream
 		return new Response(stream, {
 			headers: {
 				"Content-Type": "application/json; charset=utf-8",

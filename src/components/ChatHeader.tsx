@@ -21,7 +21,6 @@ export function ChatHeader({
 				</PopoverTrigger>
 			</div>
 			<div className="ml-auto text-sm font-medium text-muted-foreground items-center">
-				{/* `onClick` handler added in Section 4 */}
 				<Button variant="ghost" onClick={newConversation}>
 					<MessageSquarePlus className="h-5 w-5" />
 				</Button>

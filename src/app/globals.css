@@ -121,9 +121,6 @@
   }
 }
 
-
-/* This code adds custom animations for message fade-in
-and the "agent is typing" loader. */
 @layer utilities {
   .animate-fade-in {
     animation: fadeIn 0.3s ease-in-out;

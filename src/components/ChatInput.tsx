@@ -97,7 +97,6 @@ export function ChatInput({
 								variant="default"
 								size="icon"
 								className="h-8 w-8 rounded-full"
-								// `isLoading` check added to `disabled` in Section 3
 								disabled={!prompt.trim() || isLoading}
 								onClick={submitPrompt}
 							>

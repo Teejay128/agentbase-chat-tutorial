@@ -1,7 +1,5 @@
-// This type is used by ChatConfig in the static UI
 export type AgentMode = "flash" | "fast" | "max";
 
-// Type for API responses, used in Section 3
 export interface SessionMessage {
 	type: string;
 	content?: string;
@@ -15,7 +13,6 @@ export interface SessionMessage {
 	error?: string;
 }
 
-// Type for API requests, used in Section 3
 export interface SendMessageParams {
 	message: string;
 	sessionId?: string | null;
@@ -25,7 +22,6 @@ export interface SendMessageParams {
 	onChunk: (msg: SessionMessage) => void;
 }
 
-// Type for session list, used in Section 4
 export interface Session {
 	id: string;
 	title: string;

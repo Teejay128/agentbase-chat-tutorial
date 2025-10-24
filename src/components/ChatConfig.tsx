@@ -16,7 +16,6 @@ import {
 import { PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 
-// Type definition moved to lib/types.ts in Section 3
 type AgentMode = "flash" | "fast" | "max";
 type SetStateAction<T> = React.Dispatch<React.SetStateAction<T>>;
 

@@ -14,7 +14,6 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-// uncommented types and props interface
 import { Session } from "@/lib/types";
 interface ChatSidebarProps {
 	sessionId: string | null;
@@ -33,7 +32,6 @@ export function ChatSidebar({
 		null
 	);
 
-	// added the code for handleSwitch
 	const handleSwitch = async (session: Session) => {
 		if (loadingSessionId || sessionId == session.id) return;
 		setLoadingSessionId(session.id);
@@ -73,7 +71,6 @@ export function ChatSidebar({
 					<Button
 						variant="outline"
 						className="mb-4 flex w-full items-center gap-2"
-						// added onClick and disabled properties
 						onClick={newConversation}
 						disabled={sessionId == null}
 					>
@@ -81,7 +78,6 @@ export function ChatSidebar({
 						<span>New Chat</span>
 					</Button>
 				</div>
-				{/* conditionally displays session list in sidebar menu */}
 				<SidebarMenu className="px-2">
 					{sessionList.length === 0 ? (
 						<div className="px-2 py-1 text-sm text-muted-foreground h-full">
@@ -93,7 +89,6 @@ export function ChatSidebar({
 								<SidebarMenuButton
 									title={`Session ID: ${session.id}`}
 									isActive={sessionId == session.id}
-									// each session calls the handleSwitch function when clicked
 									onClick={() => handleSwitch(session)}
 								>
 									<span className="text-sm font-medium">
